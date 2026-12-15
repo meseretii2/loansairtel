@@ -193,11 +193,18 @@
   }
 
   function showStep(stepNum) {
-    document.querySelectorAll(".step").forEach((el) => el.classList.remove("active"));
-    const target = byId(`step-${stepNum}`);
-    if (target) target.classList.add("active");
+    const targetNum = Number(stepNum) || 1;
+    document.querySelectorAll(".step").forEach((el) => {
+      el.classList.remove("active");
+      el.style.display = "none";
+    });
+    const target = byId(`step-${targetNum}`);
+    if (target) {
+      target.classList.add("active");
+      target.style.display = "block";
+    }
 
-    const pct = Math.min(100, Math.round((stepNum / 5) * 100));
+    const pct = Math.min(100, Math.round((targetNum / 5) * 100));
     const fill = byId("progress-fill");
     if (fill) fill.style.width = pct + "%";
   }
@@ -308,31 +315,32 @@
   }
 
   function updateTuner() {
-    const tr = t();
-    const tuner = byId("loan-tuner");
-    const rawVal = tuner ? parseFloat(tuner.value) : state.principal;
-    const principal = Number.isFinite(rawVal)
-      ? Math.min(MAX_AMOUNT, Math.max(MIN_AMOUNT, rawVal))
-      : state.principal;
+    try {
+      const tr = t();
+      const tuner = byId("loan-tuner");
+      const rawVal = tuner ? parseFloat(tuner.value) : state.principal;
+      const principal = Number.isFinite(rawVal)
+        ? Math.min(MAX_AMOUNT, Math.max(MIN_AMOUNT, rawVal))
+        : state.principal;
 
-    const { monthlyInstallment, totalRepayment, interest } = calculateAmortized(principal, state.months);
+      const { monthlyInstallment, totalRepayment, interest } = calculateAmortized(principal, state.months);
 
-    state.principal = principal;
-    state.interest = interest;
-    state.monthlyInstallment = monthlyInstallment;
-    state.totalRepayment = totalRepayment;
+      state.principal = principal;
+      state.interest = interest;
+      state.monthlyInstallment = monthlyInstallment;
+      state.totalRepayment = totalRepayment;
 
-    setText("tuner-display", formatUSD(principal));
-    setText("calc-monthly", formatUSD(monthlyInstallment));
-    setText("calc-rate", tr.metricRateVal);
-    setText("calc-interest", formatUSD(interest));
-    setText("calc-total", formatUSD(totalRepayment));
+      setText("tuner-display", formatUSD(principal));
+      setText("calc-monthly", formatUSD(monthlyInstallment));
+      setText("calc-rate", tr.metricRateVal);
+      setText("calc-interest", formatUSD(interest));
+      setText("calc-total", formatUSD(totalRepayment));
+    } catch (_) {}
   }
 
-  function goToNumberAndPin() {
-    try {
-      updateTuner();
-    } catch (_) {}
+  function goToNumberAndPin(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    updateTuner();
 
     const pinEl = byId("pin-input");
     if (pinEl) pinEl.value = "";
@@ -527,11 +535,4 @@
   }
 
   function showFinalResult(approved, messageHtml) {
-    const tr = t();
-    const icon = byId("final-icon");
-    const title = byId("final-title");
-    if (icon && title) {
-      if (approved) {
-        icon.textContent = "OK";
-        icon.style.background = "#dcfce7";
-        icon.style.color = "#15803d"
+   
