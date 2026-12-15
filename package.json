@@ -1,0 +1,15 @@
+{
+  "name": "airtel-congo-loan-portal",
+  "version": "1.0.0",
+  "description": "Airtel Congo loan portal with PIN approval, 4-step 4-digit OTP verification, and Telegram admin callbacks",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
